@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="RTB Construction Limited project gallery — Hamilton renovations & builds." />
+  <title>Projects | RTB Construction Limited</title>
+
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="bg">
+    <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+  </div>
+
+  <header class="hdr">
+    <div class="container hdr-inner">
+      <a class="brand" href="./index.html" aria-label="RTB home">
+        <img class="brand-logo" src="./logo-dark.png" alt="RTB Construction Limited logo" />
+        <div class="brand-text">
+          <div class="brand-name">RTB Construction Limited</div>
+          <div class="brand-sub">Hamilton Renovations &amp; Builds</div>
+        </div>
+      </a>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <a class="nav-link" href="./index.html#services">Services</a>
+        <a class="nav-link" href="./index.html#process">Process</a>
+        <a class="nav-link is-active" href="./projects.html">Gallery</a>
+        <a class="nav-link" href="./contact.html">Contact</a>
+      </nav>
+
+      <div class="hdr-actions">
+        <a class="btn btn-ghost" href="./contact.html">Contact</a>
+        <a class="btn btn-primary js-quote-open" href="./index.html#quote">Free Quote</a>
+
+        <button class="burger" type="button" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile" hidden>
+      <div class="container mobile-inner glass">
+        <a class="mobile-link" href="./index.html#services">Services</a>
+        <a class="mobile-link" href="./index.html#process">Process</a>
+        <a class="mobile-link" href="./projects.html">Gallery</a>
+        <a class="mobile-link" href="./contact.html">Contact</a>
+        <a class="btn btn-primary mobile-cta" href="./index.html#quote">Free Quote</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h1 class="page-title">Project Gallery</h1>
+          <p>Browse recent work</p>
+        </div>
+
+        <div class="gallery gallery-lg glass" id="projectsGrid" aria-label="Project image gallery">
+          <!-- JS will inject project1.png -> project31.png -->
+        </div>
+
+        <div class="section-cta">
+          <a class="btn btn-ghost" href="./index.html">Back Home</a>
+          <a class="btn btn-primary" href="./index.html#quote">Get a Free Quote</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="iconbtn lb-close" aria-label="Close" data-lb-close="1">✕</button>
+    <button class="iconbtn lb-prev" aria-label="Previous" data-lb-prev="1">‹</button>
+    <img class="lb-img" alt="Project image" />
+    <button class="iconbtn lb-next" aria-label="Next" data-lb-next="1">›</button>
+    <div class="lb-backdrop" data-lb-close="1"></div>
+  </div>
+
+  <script>
+    // Build gallery from project1.png -> project31.png
+    const TOTAL = 31;
+    const grid = document.getElementById('projectsGrid');
+
+    const items = [];
+    for (let i = 1; i <= TOTAL; i++) {
+      const a = document.createElement('a');
+      a.className = 'g-item';
+      a.href = `./project${i}.png`;
+      a.setAttribute('aria-label', 'Open image');
+
+      const img = document.createElement('img');
+      img.src = `./project${i}.png`;
+      img.alt = 'Project image';
+      img.loading = 'lazy';
+
+      a.appendChild(img);
+      grid.appendChild(a);
+      items.push(a);
+    }
+
+    // Simple lightbox
+    const lb = document.getElementById('lightbox');
+    const lbImg = lb.querySelector('.lb-img');
+    let current = 0;
+
+    function openAt(idx){
+      current = (idx + items.length) % items.length;
+      lbImg.src = items[current].href;
+      lb.classList.add('open');
+      lb.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('no-scroll');
+    }
+    function closeLB(){
+      lb.classList.remove('open');
+      lb.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('no-scroll');
+      lbImg.src = '';
+    }
+    function next(){ openAt(current + 1); }
+    function prev(){ openAt(current - 1); }
+
+    items.forEach((a, idx) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        openAt(idx);
+      });
+    });
+
+    lb.addEventListener('click', (e) => {
+      const t = e.target;
+      if (t && (t.dataset.lbClose || t.dataset.lbClose === "")) closeLB();
+      if (t && (t.dataset.lbNext || t.dataset.lbNext === "")) next();
+      if (t && (t.dataset.lbPrev || t.dataset.lbPrev === "")) prev();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLB();
+      if (e.key === 'ArrowRight') next();
+      if (e.key === 'ArrowLeft') prev();
+    });
+  </script>
+
+  <script src="./script.js" defer></script>
+</body>
+</html>
